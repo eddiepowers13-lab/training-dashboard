@@ -480,6 +480,9 @@ button.pg-m{background:none;border:0;color:inherit;font:inherit;text-align:left;
 .lx-n i.ss.ck,.lx-pvn i.ss.ck,.pg-ssk i.ck{color:var(--pu);background:rgba(179,136,255,.15)}
 .pg-n.ss.ck{color:var(--pu);background:rgba(179,136,255,.15)}
 .lx-warn.flare{color:#c6d6ff;background:rgba(91,140,255,.08);border-color:rgba(91,140,255,.35)}
+.lx-warn.hx,.hx-top{color:#ffd9a3;background:rgba(255,180,84,.10);border:1px solid rgba(255,180,84,.4)}
+.hx-top{margin:0 0 12px;border-radius:10px;padding:9px 12px;font-size:13.5px;line-height:1.4}
+.hx-card{border:1px solid rgba(255,180,84,.35);box-shadow:0 0 0 1px rgba(255,180,84,.08)}
 .pg-tm{line-height:1.4}
 .lx-tools{grid-template-columns:1fr 1fr 1fr 48px}
 .lx-tools .lx-sec{font-size:13.5px;padding:0 6px}
@@ -695,7 +698,7 @@ const P1RAW=()=>[
   I('Prone superman hold',2,20,30,{r:'W',type:'time',m:{},note:'glutes tight, neck neutral',al:['Superman hold','Prone superman','Superman']})),
  ...SEC('Bands · upper back & core',
   I('Band face pull',2,15,15,{r:'W',type:'band',m:{},al:['Banded face pull']}),
-  I('Dead bug',2,8,8,{r:'W',type:'bw',each:'each side',m:{},note:'long exhale as the arm and leg reach',al:['Dead bugs','Deadbug']})),
+  I('Dead bug',2,8,8,{r:'W',type:'bw',each:'each side',m:{core:1},note:'long exhale as the arm and leg reach',al:['Dead bugs','Deadbug']})),
  ...SEC('Cool-down',CD('standing hamstring stretch 30 s/side, doorway pec stretch 30 s/side, 90/90 breathing ×5 long exhales'))]},
 {day:'SUN',title:'Rest',items:[]}];
 const BIKEINT=(n,mins)=>I('Bike intervals',1,mins[0],mins[1],{type:'cardio',mins:mins.join('–'),m:{},note:n+' × 20 s hard / 70–90 s easy · after the Zone 2 warm-up · stop if you wheeze',al:['Bike sprints','Assault bike intervals','Interval bike']});
@@ -851,7 +854,7 @@ const ALT={
  'Walk':['Incline treadmill walk (Zone 2)','Stationary bike','Elliptical'],'Banded lateral walk':['Banded monster walk','Banded clamshell','Lateral lunge'],
  'Banded monster walk':['Banded lateral walk','Banded glute bridge'],'Banded glute bridge':['Single-leg glute bridge','Banded hip thrust','Glute bridge'],
  'Band pull-through':['KB pull-through','Banded glute bridge','Cable pull-through'],'Prone superman hold':['Back extension hold','Bird dog','Prone Y-T-W'],
- 'Band face pull':['Band pull-apart','Prone Y-T-W','Face pull'],'Dead bug':['Bird dog','McGill curl-up','Band Pallof hold'],
+ 'Band face pull':['Band pull-apart','Prone Y-T-W','Face pull'],'Dead bug':['Bird dog','Side plank','Band Pallof hold'],
  'Band pull-apart':['Band face pull','Band row','Prone Y-T-W'],'Band external rotation':['Side-lying DB external rotation','Cable external rotation'],
  'Banded clamshell':['Banded lateral walk','Side-lying leg raise'],'Band Pallof hold':['Side plank','Dead bug','Bird dog'],
  'Cable Y raise':['Incline DB Y raise','Prone Y-T-W','Face pull'],'Back extension hold':['Single-leg back extension hold (weighted)','45° back extension','Bird dog'],
@@ -938,7 +941,7 @@ function seed(){return{v:1,
  log:[],
  body:[],
  labs:{},
- done:{},plan:{start:'2026-10-12',shifts:{},early:{},v:2},checkins:{},ciSnooze:{},nutr:{mode:'auto',kcal:null,maint:null,waistT:null,bulkWaist:null},flare:{},rehab:{},sess:null,rest:null,
+ done:{},plan:{start:'2026-10-12',shifts:{},early:{},v:2},checkins:{},ciSnooze:{},nutr:{mode:'auto',kcal:null,maint:null,waistT:null,bulkWaist:null},flare:{},rehab:{},prehab:{},sess:null,rest:null,
  family:{wife:{label:'Wife',sub:'',notes:'',meas:[],log:[]},son:{label:'Son',sub:'',notes:'',meas:[],log:[]},daughter:{label:'Daughter',sub:'',notes:'',meas:[],log:[]}},
  imports:[]}}
 let S,storageOK=true;
@@ -946,7 +949,7 @@ function load(){let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){storageO
  const d=seed();if(raw){try{const o=JSON.parse(raw);S=normalize(o,d)}catch(e){try{localStorage.setItem(KEY+'.corrupt',raw)}catch(_){}S=normalize(d)}}else S=normalize(d);
  if(!raw||lastMig)save()}
 function normalize(o,d){d=d||seed();const s=Object.assign({},d,o);s.settings=Object.assign({},d.settings,o.settings||{});s.settings.targets=Object.assign({},DEF_TARGETS,(o.settings||{}).targets||{});
- ['log','body','imports'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=d[k]});if(!s.labs||typeof s.labs!=='object')s.labs=d.labs;if(!s.done||typeof s.done!=='object')s.done={};['swaps','tswaps','custom'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={}});migrate(s);if(!s.daily||typeof s.daily!=='object'||Array.isArray(s.daily))s.daily={};['checkins','flare'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={}});s.plan=Object.assign({start:'2026-10-12',shifts:{},early:{}},s.plan&&typeof s.plan==='object'?s.plan:{});if(!s.plan.v){if(s.plan.start==='2026-10-05')s.plan.start='2026-10-12';s.plan.v=2}if(!s.ciSnooze||typeof s.ciSnooze!=='object'||Array.isArray(s.ciSnooze))s.ciSnooze={};s.nutr=Object.assign({mode:'auto',kcal:null,maint:null,waistT:null,bulkWaist:null},s.nutr&&typeof s.nutr==='object'?s.nutr:{});if(s.sess&&typeof s.sess!=='object')s.sess=null;if(s.rest&&(typeof s.rest!=='object'||!Number.isFinite(s.rest.end)))s.rest=null;if(!s.daily.days||typeof s.daily.days!=='object'||Array.isArray(s.daily.days))s.daily.days={};
+ ['log','body','imports'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=d[k]});if(!s.labs||typeof s.labs!=='object')s.labs=d.labs;if(!s.done||typeof s.done!=='object')s.done={};['swaps','tswaps','custom'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={}});migrate(s);if(!s.daily||typeof s.daily!=='object'||Array.isArray(s.daily))s.daily={};['checkins','flare','rehab','prehab'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={}});s.plan=Object.assign({start:'2026-10-12',shifts:{},early:{}},s.plan&&typeof s.plan==='object'?s.plan:{});if(!s.plan.v){if(s.plan.start==='2026-10-05')s.plan.start='2026-10-12';s.plan.v=2}if(!s.ciSnooze||typeof s.ciSnooze!=='object'||Array.isArray(s.ciSnooze))s.ciSnooze={};s.nutr=Object.assign({mode:'auto',kcal:null,maint:null,waistT:null,bulkWaist:null},s.nutr&&typeof s.nutr==='object'?s.nutr:{});if(s.sess&&typeof s.sess!=='object')s.sess=null;if(s.rest&&(typeof s.rest!=='object'||!Number.isFinite(s.rest.end)))s.rest=null;if(!s.daily.days||typeof s.daily.days!=='object'||Array.isArray(s.daily.days))s.daily.days={};
  s.family=Object.assign({},d.family,o.family||{});Object.keys(d.family).forEach(k=>{s.family[k]=Object.assign({},d.family[k],s.family[k]);['meas','log'].forEach(a=>{if(!Array.isArray(s.family[k][a]))s.family[k][a]=[]})});return s}
 let lastMig=0;
 function migrate(s){const mv=n=>MIGRATE[n]||n;let ch=0;s.log.forEach(r=>{if(r&&MIGRATE[r.exercise]){if(!r.was)r.was=r.exercise;r.exercise=MIGRATE[r.exercise];ch++}});
@@ -1320,7 +1323,7 @@ function renderHome(){const w=wRows(),cur=w[w.length-1],jan=w.find(b=>b.date.sta
  const exAge=s.lastExport?Math.floor((Date.now()-new Date(s.lastExport))/864e5):null;
  if(exAge==null||exAge>=14)h+='<div class="banner info">💾 '+(exAge==null?'You haven\'t exported a backup yet.':'Last backup was '+exAge+' days ago.')+' <a href="#" data-a="export">Export JSON</a> to keep a safe copy.</div>';
  {const cd=ciDue();if(cd)h+='<button type="button" class="ci-badge" data-a="cidue"><span class="ci-bi">📋</span><span><b>Check-in due</b><small>'+ciRange(cd)+' · ~30 s</small></span><span class="ci-bg">Start ›</span></button>'}
- h+=rehabCard()+phaseCard();const dadv=deloadAdvice();if(dadv)h+='<div class="banner">⚠ '+dadv.length+' red flags in your check-in ('+esc(dadv.join(' · '))+') → consider an early deload. <a href="#" data-a="pdeload" data-w="'+ciDlWeek()+'">'+(ciDlWeek()===fromDN(mondayOf(dayNum(todayStr())))?'Start deload now':'Deload next week')+'</a></div>';
+ h+=prehabCard()+rehabCard()+phaseCard();const dadv=deloadAdvice();if(dadv)h+='<div class="banner">⚠ '+dadv.length+' red flags in your check-in ('+esc(dadv.join(' · '))+') → consider an early deload. <a href="#" data-a="pdeload" data-w="'+ciDlWeek()+'">'+(ciDlWeek()===fromDN(mondayOf(dayNum(todayStr())))?'Start deload now':'Deload next week')+'</a></div>';
  h+='<div class="grid g4" style="margin-bottom:14px">'+
  '<div class="stat"><div class="l">Current weight</div><div class="v">'+(cur?r1(cur.weight):'–')+'<small>lb</small></div><div class="s">'+(cur?fmtD(cur.date)+(cur.src?' · '+esc(cur.src):''):'log a weight')+'</div></div>'+
  '<div class="stat"><div class="l">Change since first entry</div><div class="v '+(chg<0?'pos':chg>0?'neg':'')+'">'+(chg==null?'–':(chg>0?'+':'')+r1(chg))+'<small>lb</small></div><div class="s">'+(chg!=null?'from '+r1(jan.weight)+' lb · '+r1(chg/jan.weight*100)+'%':'')+'</div></div>'+
@@ -1369,8 +1372,8 @@ function swapItem(orig,name,kind){const b=libItem(name);let ty=b?b.type:guessTyp
 const sameDayRow=(r,day)=>!r.day||r.day===day;
 function rowsFor(it,date,day){return L().filter(r=>r.date===date&&r.exercise===it.name&&sameDayRow(r,day))}
 function itemsFor(day,date){const p=progDay(day,date),out=[],seen=new Set(),skipped=[];const W=weekInfo(date);
- p.items.forEach(it=>{let e=it.type==='note'?null:effSwap(day,date,it.name);if(!e){const aw=altWk(it,W);if(aw)e={name:aw,kind:'week'}}let x=e?swapItem(it,e.name,e.kind):it;x=benchNote(x,it,W);if(x.type!=='note'&&seen.has(x.name))return;x=adjItem(x,W);const rx=rehabX(x);if(rx===null){skipped.push(x.name);return}x=rx;if(x.type!=='note'&&seen.has(x.name))return;out.push({it:x,orig:it});seen.add(x.name)});
- if(skipped.length>=3&&!out.some(o=>o.it.type==='cardio')){const wk=RHWALK();out.splice(out.findIndex(o=>o.it.type!=='note'),0,{it:wk,orig:wk});seen.add('Walk')}out.rhSkip=skipped;
+ p.items.forEach(it=>{let e=it.type==='note'?null:effSwap(day,date,it.name);if(!e){const aw=altWk(it,W);if(aw)e={name:aw,kind:'week'}}let x=e?swapItem(it,e.name,e.kind):it;x=benchNote(x,it,W);if(x.type!=='note'&&seen.has(x.name))return;x=adjItem(x,W);const rx=filterX(x,date);if(rx===null){skipped.push(x.name);return}x=rx;if(x.type!=='note'&&seen.has(x.name))return;out.push({it:x,orig:it});seen.add(x.name)});
+ if(skipped.length>=3&&!out.some(o=>o.it.type==='cardio')&&!prehabOn(date)){const wk=RHWALK();out.splice(out.findIndex(o=>o.it.type!=='note'),0,{it:wk,orig:wk});seen.add('Walk')}out.rhSkip=skipped;
  const names=[];L().filter(r=>r.date===date&&sameDayRow(r,day)).forEach(r=>{if(!seen.has(r.exercise)&&!names.includes(r.exercise))names.push(r.exercise)});
  ((UI.lx||{})[date]||[]).forEach(n=>{if(!seen.has(n)&&!names.includes(n))names.push(n)});
  names.forEach(n=>out.push({it:freeItem(n),free:1}));return out}
@@ -1454,10 +1457,10 @@ function renderLogSession(){const date=logDate(),day=logDay(),p=progDay(day,date
  let h='<div class="card lx-top"><div class="lx-days" role="tablist">'+PROG.filter(d=>d.day!=='SUN').map(d=>'<button type="button" role="tab" aria-selected="'+(d.day===day)+'" class="lx-day'+(d.day===day?' on':'')+(d.day===tdy&&!notToday?' today':'')+'" data-a="lday" data-v="'+d.day+'">'+d.day.charAt(0)+d.day.slice(1).toLowerCase()+'</button>').join('')+'</div>'+
  '<div class="lx-title"><b>'+esc(p.title)+'</b><span class="note">'+esc(p.time)+' · cap 75'+(notToday?' · '+fmtS(date):'')+'</span></div>'+
  '<div class="lx-ph"><span class="pill blue">'+esc(phLabel(W))+wkLabel(W)+'</span><span class="pill '+(W.dl?'warn':'ok')+'">Target '+rirTxt(W)+'</span></div>'+
- (W.dl?'<div class="lx-warn">Deload week — sets are halved below. Same weight or ~10% lighter, stop at RIR 4.</div>':'')+rehabBanner(items.rhSkip)+(flareOn(date)?'<div class="lx-warn flare">🩹 Back flare day — standing press → seated DB press, hack squat → leg press, trap bar deadlift → rack pull (or skip it and add a KB pull-through set), tire flip → sled push. Keep RIR 3+, brace, skip anything that hurts.</div>':'')+
+ (W.dl?'<div class="lx-warn">Deload week — sets are halved below. Same weight or ~10% lighter, stop at RIR 4.</div>':'')+(prehabOn(date)?prehabBanner(items.rhSkip,date):rehabBanner(items.rhSkip))+(flareOn(date)?'<div class="lx-warn flare">🩹 Back flare day — standing press → seated DB press, hack squat → leg press, trap bar deadlift → rack pull (or skip it and add a KB pull-through set), tire flip → sled push. Keep RIR 3+, brace, skip anything that hurts.</div>':'')+
  (p.warn?'<div class="lx-warn">'+esc(p.warn)+'</div>':'')+sesHtml(date,day)+
  '<div class="lx-prog"><div class="row sp"><span><b>'+st.d+'/'+st.t+'</b> <span class="mut">sets</span></span><span id="lxrest" class="lx-rest'+(UI.ssnx?' go':'')+'">'+(UI.ssnx?'Superset → '+esc(UI.ssnx):'')+'</span></div><div class="lx-bar big"><i style="width:'+(st.t?Math.round(st.d/st.t*100):0)+'%"></i></div></div>'+
- '<div class="lx-tools"><button type="button" class="lx-sec'+(UI.lprev?' on':'')+'" data-a="lprev">'+(UI.lprev?'▶ Log':'👁 Preview')+'</button><button type="button" class="lx-sec'+(isDone?' on':'')+'" data-a="ldone">'+(isDone?'✓ Done':'Mark done')+'</button><button type="button" class="lx-sec'+(flareOn(date)?' on':'')+'" data-a="flare" aria-pressed="'+flareOn(date)+'">🩹 Flare</button><button type="button" class="lx-sec'+(rehabOn()?' on':'')+'" data-a="rehab" aria-pressed="'+rehabOn()+'">🩺 Rehab</button><button type="button" class="lx-sec icon" data-a="lopts" aria-label="Date and week options">⚙</button></div></div>';
+ '<div class="lx-tools"><button type="button" class="lx-sec'+(UI.lprev?' on':'')+'" data-a="lprev">'+(UI.lprev?'▶ Log':'👁 Preview')+'</button><button type="button" class="lx-sec'+(isDone?' on':'')+'" data-a="ldone">'+(isDone?'✓ Done':'Mark done')+'</button><button type="button" class="lx-sec'+(flareOn(date)?' on':'')+'" data-a="flare" aria-pressed="'+flareOn(date)+'">🩹 Flare</button><button type="button" class="lx-sec'+(prehabOn(date)?' on':'')+'" data-a="prehab" aria-pressed="'+prehabOn(date)+'">🩺 Prehab</button><button type="button" class="lx-sec'+(rehabOn()?' on':'')+'" data-a="rehab" aria-pressed="'+rehabOn()+'">🩺 Rehab</button><button type="button" class="lx-sec icon" data-a="lopts" aria-label="Date and week options">⚙</button></div></div>';
  h+=UI.lprev?'<div class="card lx-pvc">'+renderPreview(items,date,day)+'</div>':withSections(items,o=>renderLogCard(o,date,day));
  if(UI.lprev)return h;
  if(!items.some(o=>isLoggable(o.it)))h+='<div class="note" style="margin:8px 2px">Nothing to log for this day — add an exercise below if you did something extra.</div>';
@@ -1798,7 +1801,6 @@ const firstMon=()=>{const T=timeline();return(T.weeks.find(x=>x.pos===0)||{mon:m
 const daysToStart=()=>firstMon()-dayNum(todayStr());
 const cdTxt=n=>n<=0?'today':n===1?'tomorrow':'in '+n+' days';
 const startTxt=()=>'Program starts '+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(fromDN(firstMon())+'T12:00').getDay()]+' '+fmtS(fromDN(firstMon()));
-const progFor=date=>PROGS[PH_T[weekInfo(date).key].prog];
 const rirOf=w=>w.dl?[4,4]:w.wk<=3?[2,3]:[1,2];
 const rirTxt=w=>w.dl?'RIR 4 · deload':'RIR '+rirOf(w).join('–');
 const phLabel=w=>w.pre?startTxt()+' · '+cdTxt(daysToStart()):'Phase '+(w.ph+1)+' · '+PH_T[w.key].name;
@@ -2007,6 +2009,95 @@ function rehabCard(){if(!rehabOn())return'';const R=S.rehab,st=R.stage||1,ck=R.c
   h+='</li>'});
  return h+'</ol><div class="row end"><button type="button" class="btn ghost" data-a="rehab">Turn rehab mode off</button></div></div>'}
 function toggleRehab(){S.rehab=S.rehab||{};if(S.rehab.on){S.rehab.on=false;S.rehab.off=todayStr()}else{S.rehab={on:true,stage:1,since:todayStr(),ck:{}}}save();return S.rehab.on}
+const progFor=date=>{const m=prehabMode(date);if(m==='postop'&&prehabStage()<3)return postopProg();return PROGS[PH_T[weekInfo(date).key].prog]};
+
+/* ===== Hernia Prehab (default through the day before surgery) and Post-op Rehab ===== */
+const PREHAB_SURGERY='2026-12-14';
+const HXBREATH='exhale on effort, no breath-holding';
+const HXSTOP='Stop and contact your surgeon if you notice a bulge, sharp groin pain, swelling, or fever.';
+const HXDISC='This is a general timeline, not medical clearance or medical advice. Your surgeon\'s instructions override this.';
+const prehabSurg=()=>((S.prehab&&S.prehab.surgery)||PREHAB_SURGERY);
+function prehabState(){if(!S.prehab||typeof S.prehab!=='object')S.prehab={};return S.prehab}
+function prehabMode(date){const H=prehabState();if(H.mode==='off'||H.mode==='done')return null;if(H.mode==='prehab'||H.mode==='postop')return H.mode;const dt=date||todayStr();return dt<prehabSurg()?'prehab':'postop'}
+const prehabOn=date=>!!prehabMode(date);
+function prehabStage(){return Math.max(1,Math.min(4,+(prehabState().stage)||1))}
+function daysFromSurgery(date){return dayNum(date||todayStr())-dayNum(prehabSurg())}
+function prehabWhen(date){const n=daysFromSurgery(date);const surg=fmtS(prehabSurg());if(n<0){const d=-n;return'Hernia Prehab is the default through '+fmtS(fromDN(dayNum(prehabSurg())-1))+' · surgery '+surg+' ('+(d===0?'today':d===1?'tomorrow':'in '+d+' days')+')'}const wk=Math.floor(n/7)+1;return'Surgery date '+surg+' · day '+(n+1)+' (week '+wk+')'}
+
+const HX_SWAP={'Cable crunch':'Dead bug','Reverse crunch (bench)':'Bird dog','Hanging knee raise':'Bird dog','Decline crunch':'Dead bug','Machine crunch':'Dead bug','McGill curl-up':'Dead bug','Sit-up':'Dead bug','V-up':'Dead bug','Ab wheel rollout':'Dead bug','TRX rollout':'Dead bug','Stability-ball rollout':'Dead bug',
+ 'Half-kneeling landmine 180s':'Pallof press','Standing landmine 180s':'Pallof press','Kneeling landmine 180s':'Pallof press','Half-kneeling cable chop':'Pallof press','Cable woodchop':'Pallof press',
+ 'Barbell bench press':'Flat machine chest press'};
+const HX_SKIP=new Set(['Tire flip','Farmer carry','Sandbag carry','Trap bar carry','Sled push','Sled sprint','Prowler push','Med ball rotational scoop toss','Med ball side toss','Bike intervals']);
+const HX_RPE=new Set(['Hack squat','Pendulum squat','Leg press','Trap bar deadlift','ATG split squat','Incline DB press','Standing DB shoulder press','DB push press','Single-leg RDL','Romanian deadlift','Hip thrust machine','Flat DB press','Flat machine chest press']);
+
+function prehabX(x,opt){if(!x||x.type==='note')return x;const rpe=(opt&&opt.rpe)||'6–7';
+ if(x.name in HX_SWAP){const y=swapItem(x,HX_SWAP[x.name],'prehab');y.hx=1;y.note=(y.name==='Pallof press'?'anti-rotation · light band or cable · ':y.name==='Dead bug'||y.name==='Bird dog'?'gentle isometric · ':'moderate machine press · RPE '+rpe+' · ')+HXBREATH+' · stop at any bulge, pressure or sharp groin pain';if(y.name==='Dead bug'||y.name==='Bird dog')y.m=Object.assign({},y.m,{core:1});return y}
+ if(HX_SKIP.has(x.name))return null;
+ if(opt&&opt.soft)return x;
+ const y=Object.assign({},x);let n=(y.note||'').replace(/\bheavy\b/gi,'').replace(/add load with a belt[^·.]*/gi,'bodyweight only').replace(/\s{2,}/g,' ').replace(/^[\s·]+|[\s·]+$/g,'');
+ if(y.name==='Suitcase carry')n='cap 35–50 lb · stay tall · '+HXBREATH+(n?' · '+n:'');
+ else if(/landmine press/i.test(y.name))n='light landmine press · anti-rotation, no twist · RPE '+rpe+' · '+HXBREATH+(n?' · '+n:'');
+ else if(/^(Dips|Pull-up|Neutral-grip pull-up)$/.test(y.name))n='no added weight · RPE '+rpe+' · '+HXBREATH+(n?' · '+n:'');
+ else if(HX_RPE.has(y.name))n='moderate · RPE '+rpe+' · '+HXBREATH+(n?' · '+n:'');
+ else if(/sled drag/i.test(y.name))n='light, easy pace · no strain · '+HXBREATH+(n?' · '+n:'');
+ else if(y.name==='Offset barbell front hold'||y.name==='Offset static barbell hold (landmine)')n='light anti-rotation hold · breathe steadily'+(n?' · '+n:'');
+ y.note=n;y.hx=1;
+ if(opt&&opt.rpe==='5–6'&&y.sets>2&&y.type!=='cardio'&&y.type!=='note'&&!y.warm){y.fullSets=y.sets;y.sets=Math.max(2,Math.ceil(y.sets*.75))}
+ return y}
+function filterX(x,date){const m=prehabMode(date);if(m==='prehab')return prehabX(x);if(m==='postop'){const st=prehabStage();if(st>=4)return x;if(st>=3)return prehabX(x,{rpe:'5–6'});if(x&&(HX_SKIP.has(x.name)||x.name in HX_SWAP))return prehabX(x);return x}if(rehabOn())return rehabX(x);return x}
+
+const HXCK=st=>[['s'+st+'_bulge','No bulge'],['s'+st+'_pain','No sharp groin pain'],['s'+st+'_swell','No swelling'],['s'+st+'_fever','No fever']];
+const POSTOP_ST=[
+ {t:'Days 1–14 · protect the repair',d:'Walking progression, breathing, and gentle mobility only. No core loading. Lifting 10 lb or less — confirm that limit with your surgeon.',clr:'My surgeon cleared me to start light duty (weeks 3–4)'},
+ {t:'Weeks 3–4 · light duty',d:'Gentle isometrics (dead-bug progressions), light upper-body machines and bands, and Zone 2 bike. Still no heavy loading, crunches, or breath-holding.',clr:'My surgeon cleared me to start a graded return to load (weeks 5–6)'},
+ {t:'Weeks 5–6 · graded return to load',d:'Back to your regular sessions at easier loads (RPE 5–6). Still no max efforts, crunches, or rotational 180s. Full strength around week 6 only if your surgeon clears it.',clr:'My surgeon cleared me to resume full P2 / P3 training'},
+ {t:'Resume P2 or P3 programming',d:'The regular phase program is back. Keep watching symptoms; stop and contact your surgeon for a bulge, sharp groin pain, swelling, or fever.',clr:''}
+];
+
+function postopProg(){const st=prehabStage();if(POSTOP_C&&POSTOP_C._st===st)return POSTOP_C;const P=st<=1?postopDays1():postopDays2();prepProg(P,'postop');P._st=st;POSTOP_C=P;return P}
+let POSTOP_C=null;
+function postopDays1(){const w=()=>I('Walk',1,10,20,{type:'cardio',mins:'10–20',m:{},note:'Build as tolerated: about 5–10 min in the first few days, 10–15 mid-week, 15–25 by week 2 — only as your surgeon allows · nasal breathing, easy pace',al:['Zone 2 walk','Easy walk']});
+ const its=()=>[...SEC('Warm-up',WU('90/90 breathing, 5 slow nasal breaths with a long exhale. No bracing and no breath-holding.')),...SEC('Walk',w()),...SEC('Mobility',NT('Gentle mobility: cat-camel, shoulder circles, ankle rocks, easy neck range — all pain-free, no core loading.',{label:'Mobility'}),NT('Lifting cap: 10 lb or less, to be confirmed with your surgeon. No core loading.',{label:'Limits'})),...SEC('Cool-down',CD('easy nasal breathing, 5 long exhales'))];
+ return DAYS.filter(d=>d!=='SUN').map(d=>({day:d,title:'Post-op · days 1–14 · walk, breathe, mobility',warn:HXDISC+' '+HXSTOP,items:its()}))}
+function postopDays2(){
+ const bike=(lo,hi)=>I('Stationary bike',1,lo,hi,{type:'cardio',mins:lo+'–'+hi,m:{quads:.5,hamglute:.5},note:'Zone 2 · conversational pace · nasal breathing if you can',al:['Zone 2 bike','Easy bike']});
+ const light=(name,sets,lo,hi,o)=>Object.assign(I(name,sets,lo,hi,o||{}),{note:'light · RPE 5–6 · '+HXBREATH});
+ const db=()=>Object.assign(I('Dead bug',2,6,8,{type:'bw',each:'each side',m:{core:1},note:'short range · long exhale · stop if you feel pressure in the groin',al:['Dead bugs']}),{});
+ const bd=()=>I('Bird dog',2,6,8,{type:'bw',each:'each side',m:{core:1,lowback:.5},note:'gentle isometric · breathe steadily',al:['Bird dogs']});
+ return [
+  {day:'MON',title:'Post-op · weeks 3–4 · light upper press + Zone 2',warn:HXDISC+' '+HXSTOP,items:[...SEC('Warm-up',WU('5 min easy bike, 90/90 breathing ×5')),...SEC('Cardio',bike(15,20)),...SEC('Machines',light('Flat machine chest press',2,10,12,{m:{chest:1,shoulders:.5,triceps:.5}}),light('Machine shoulder press',2,10,12,{m:{shoulders:1,triceps:.5}})),...SEC('Cables',light('Rope pushdown',2,12,15,{inc:'small',m:{triceps:1}})),...SEC('Bands',I('Band pull-apart',2,15,20,{type:'band',m:{shoulders:.5},note:'easy · breathe steadily'})),...SEC('Cool-down',CD('easy nasal breathing, 5 long exhales'))]},
+  {day:'TUE',title:'Post-op · weeks 3–4 · gentle isometrics + walk',warn:HXDISC+' '+HXSTOP,items:[...SEC('Warm-up',WU('easy walk 3–5 min, cat-camel ×6')),...SEC('Walk',I('Walk',1,20,30,{type:'cardio',mins:'20–30',m:{quads:.25},note:'easy, conversational · nasal breathing',al:['Zone 2 walk','Easy walk']})),...SEC('Floor',db(),bd(),I('Glute bridge',2,10,12,{type:'bw',m:{hamglute:1},note:'gentle · breathe steadily'})),...SEC('Bands',I('Banded clamshell',2,12,15,{type:'band',each:'each side',m:{addabd:1},note:'easy'})),...SEC('Machines',light('Seated calf raise',2,12,15,{inc:'small',m:{calves:1}})),...SEC('Cool-down',CD('easy nasal breathing, 5 long exhales'))]},
+  {day:'WED',title:'Post-op · weeks 3–4 · light upper pull + Zone 2',warn:HXDISC+' '+HXSTOP,items:[...SEC('Warm-up',WU('5 min easy bike, 90/90 breathing ×5')),...SEC('Cardio',bike(15,20)),...SEC('Machines',light('Lat pulldown',2,10,12,{m:{back:1,biceps:.5}})),...SEC('Cables',light('Seated cable row',2,10,12,{m:{back:1,biceps:.5,traps:.5}}),light('Cable curl',2,12,15,{inc:'small',m:{biceps:1}})),...SEC('Bands',I('Band face pull',2,12,15,{type:'band',m:{shoulders:.5,traps:.5},note:'easy · breathe steadily'})),...SEC('Cool-down',CD('easy nasal breathing, 5 long exhales'))]},
+  {day:'THU',title:'Post-op · weeks 3–4 · Zone 2 + light accessories',warn:HXDISC+' '+HXSTOP,items:[...SEC('Warm-up',WU('5 min easy bike, 90/90 breathing ×5')),...SEC('Cardio',bike(20,25)),...SEC('Cables',light('Cable fly low-to-high',2,12,15,{inc:'small',m:{chest:1}}),light('Cable lateral raise',2,12,15,{inc:'small',m:{shoulders:1}})),...SEC('Bands',I('Band pull-apart',2,15,20,{type:'band',m:{shoulders:.5},note:'easy · breathe steadily'})),...SEC('Cool-down',CD('easy nasal breathing, 5 long exhales'))]},
+  {day:'FRI',title:'Post-op · weeks 3–4 · walk + isometrics',warn:HXDISC+' '+HXSTOP,items:[...SEC('Warm-up',WU('easy walk 3–5 min, 90/90 breathing ×5')),...SEC('Walk',I('Walk',1,20,30,{type:'cardio',mins:'20–30',m:{quads:.25},note:'easy, conversational · nasal breathing',al:['Zone 2 walk','Easy walk']})),...SEC('Floor',db(),bd()),...SEC('Machines',light('Hip abduction',2,12,15,{inc:'small',m:{addabd:1}}),light('Hip adduction',2,12,15,{inc:'small',m:{addabd:1}})),...SEC('Cool-down',CD('easy nasal breathing, 5 long exhales'))]},
+  {day:'SAT',title:'Post-op · weeks 3–4 · home recovery',warn:HXDISC+' '+HXSTOP,items:[...SEC('Warm-up',WU('first 5 min of the walk easy, plus 90/90 breathing ×5')),...SEC('Walk',I('Walk',1,20,30,{type:'cardio',mins:'20–30',m:{quads:.25},note:'easy, conversational · nasal breathing',al:['Zone 2 walk','Easy walk']})),...SEC('Floor',db(),I('Band pull-apart',2,15,20,{type:'band',m:{shoulders:.5},note:'easy'})),...SEC('Cool-down',CD('easy nasal breathing, 5 long exhales'))]},
+  {day:'SUN',title:'Rest',items:[]}
+ ]}
+
+function prehabBanner(skipped,date){const m=prehabMode(date);if(!m)return'';
+ if(m==='prehab')return'<div class="lx-warn hx">🩺 <b>Hernia Prehab on</b> — default through '+esc(fmtS(fromDN(dayNum(prehabSurg())-1)))+'. Train at RPE 6–7 with a continuous exhale on effort; no breath-holding, max lifts, crunches or rotational 180s. Suitcase carries cap at 35–50 lb. '+esc(HXSTOP)+' '+esc(HXDISC)+(skipped&&skipped.length?' <span class="mut">Skipped today: '+esc(skipped.join(', '))+'.</span>':'')+'</div>';
+ const st=prehabStage(),s=POSTOP_ST[st-1];
+ return'<div class="lx-warn hx">🩺 <b>Post-op rehab · '+esc(s.t)+'</b> — '+esc(s.d)+' '+esc(HXSTOP)+' '+esc(HXDISC)+(skipped&&skipped.length?' <span class="mut">Skipped today: '+esc(skipped.join(', '))+'.</span>':'')+'</div>'}
+function prehabTop(){const m=prehabMode();if(!m)return'';
+ if(m==='prehab')return'<div class="hx-top">🩺 <b>Hernia Prehab is on</b> · default through '+esc(fmtS(fromDN(dayNum(prehabSurg())-1)))+' · RPE 6–7, exhale on effort · <a href="#" data-a="tab" data-v="home">Open the plan</a></div>';
+ return'<div class="hx-top">🩺 <b>Post-op rehab · '+esc(POSTOP_ST[prehabStage()-1].t)+'</b> · your surgeon\'s instructions override this · <a href="#" data-a="tab" data-v="home">Open the plan</a></div>'}
+function prehabChrome(){const sub=$('#sub');if(!sub)return;const m=prehabMode();if(m==='prehab')sub.textContent='Hernia Prehab on · through '+fmtS(fromDN(dayNum(prehabSurg())-1))+' · RPE 6–7';else if(m==='postop')sub.textContent='Post-op rehab · your surgeon\'s instructions override this';else sub.textContent='Chest & arms · fat loss · functional strength · back-safe'}
+function prehabCard(){const m=prehabMode();if(!m)return'';const H=prehabState(),ck=H.ck||{},st=prehabStage();
+ let h='<div class="card rh-card hx-card"><div class="row sp"><h2>🩺 '+(m==='prehab'?'Hernia Prehab':'Post-op rehab')+'</h2><span class="pill warn">'+(m==='prehab'?'On through '+fmtS(fromDN(dayNum(prehabSurg())-1)):'Stage '+st+' of 4')+'</span></div>';
+ h+='<div class="note">'+esc(prehabWhen())+'.</div><div class="lx-warn hx">'+esc(HXSTOP)+'</div><div class="note">'+esc(HXDISC)+'</div>';
+ h+='<label class="f" style="display:block;margin:10px 0 4px">Surgery date<input type="date" data-a="hxsurg" value="'+esc(prehabSurg())+'"></label>';
+ if(m==='prehab'){h+='<div class="note" style="margin-top:8px"><b>What stays:</b> bracing and anti-rotation (dead bugs, Pallof presses, side planks, dead hangs), suitcase carries at 35–50 lb, and light landmine presses or anti-rotation holds.</div>';
+  h+='<div class="note"><b>What comes out:</b> 180s and other fast or heavy landmine rotations, sit-ups, crunches, hanging leg raises, ab wheel, V-ups, and anything with a breath-hold or high abdominal pressure (tire flip, heavy trap-bar deadlift, heavy farmer carries, sled pushes, max-effort barbell bench, heavy hack squat and leg press). Those last lifts stay in as moderate machine or DB work at RPE 6–7 with a continuous exhale.</div>';
+  h+='<div class="note">A post-op plan starts on '+esc(fmtS(prehabSurg()))+': days 1–14 walk and mobility, weeks 3–4 light duty, weeks 5–6 graded return, then P2 or P3 after your surgeon clears you.</div>'}
+ else{h+='<ol class="rh-steps">';POSTOP_ST.forEach((s2,i)=>{const n=i+1,cur=n===st,done=n<st;
+  h+='<li class="'+(cur?'cur':done?'done':'')+'"><b>'+(done?'✓ ':'')+esc(s2.t)+'</b><div class="note">'+esc(s2.d)+'</div>';
+  if(cur&&s2.clr){const keys=HXCK(n);h+=keys.map(([k,t])=>'<label class="rh-ck"><input type="checkbox" data-a="hxck" data-v="'+k+'"'+(ck[k]?' checked':'')+'> '+esc(t)+'</label>').join('');
+   const allOk=keys.every(([k])=>ck[k]);const clr='clr'+n;
+   h+='<label class="rh-ck rh-dr"><input type="checkbox" data-a="hxck" data-v="'+clr+'"'+(ck[clr]?' checked':'')+'> <b>'+esc(s2.clr)+'</b></label>';
+   h+='<button type="button" class="btn'+(allOk&&ck[clr]?' primary':'')+'" data-a="hxnext"'+(allOk&&ck[clr]?'':' disabled')+'>'+(n===3?'Resume P2 / P3 programming →':'Start the next stage →')+'</button>'+(allOk&&ck[clr]?'':'<div class="note">Unlocks when the symptom checks and surgeon-cleared box are ticked.</div>')}
+  h+='</li>'});h+='</ol>'}
+ return h+'<div class="row end"><button type="button" class="btn ghost" data-a="prehab">Turn '+(m==='prehab'?'Hernia Prehab':'post-op rehab')+' off</button></div></div>'}
+function togglePrehab(){const H=prehabState();const on=!!prehabMode();if(on){H.mode='off';H.off=todayStr()}else{delete H.mode;if(todayStr()>=prehabSurg()){H.mode='postop';H.stage=H.stage||1}else H.mode='prehab';H.since=todayStr()}save();POSTOP_C=null;return!!prehabMode()}
 function planAct(a,t){const v=t.dataset.v;
  switch(a){
  case'pdeload':{const k=t.dataset.w||fromDN(weekInfo(todayStr()).mon);S.plan=Object.assign(planOf(),S.plan||{});S.plan.early=Object.assign({},S.plan.early||{});if(S.plan.early[k])delete S.plan.early[k];else S.plan.early[k]=1;TLc=null;save();closeModal();render();toast(S.plan.early[k]?(k===fromDN(mondayOf(dayNum(todayStr())))?'Deload starts now — sets halved this week':'Deload set for the week of '+fmtS(k)):'Early deload cancelled');return true}
@@ -2028,6 +2119,9 @@ function planAct(a,t){const v=t.dataset.v;
  case'rehab':{if(rehabOn()&&!confirm('Turn rehab mode off and go back to the full program? Only do this once your doctor has cleared you.'))return true;const on=toggleRehab();UI.lopen=undefined;render();toast(on?'Rehab mode on — straining work swapped out':'Rehab mode off');return true}
  case'rhck':{S.rehab.ck=S.rehab.ck||{};const k=v;if(S.rehab.ck[k])delete S.rehab.ck[k];else S.rehab.ck[k]=todayStr();save();render();return true}
  case'rhnext':{const R=S.rehab;if((R.stage||1)===1){R.stage=2;R.s2=todayStr();save();render();toast('Step 2 — light carries & anti-rotation');}else{R.on=false;R.stage=3;R.done=todayStr();save();render();toast('Full program back — start heavy lifts around 60%')}return true}
+ case'prehab':{if(prehabOn()&&!confirm('Turn off Hernia Prehab / post-op rehab and go back to the full program? Only do this if you and your surgeon have agreed it is appropriate.'))return true;const on=togglePrehab();UI.lopen=undefined;render();toast(on?'Hernia Prehab / post-op rehab on':'Prehab mode off — full program');return true}
+ case'hxck':{const H=prehabState();H.ck=H.ck||{};const k=v;if(H.ck[k])delete H.ck[k];else H.ck[k]=todayStr();save();render();return true}
+ case'hxnext':{const H=prehabState();const st=prehabStage();if(st>=4)return true;H.stage=st+1;H['s'+(st+1)]=todayStr();save();POSTOP_C=null;render();toast(st===3?'Full P2 / P3 programming is back — only as your surgeon has cleared':'Stage '+(st+1)+' — '+POSTOP_ST[st].t);return true}
  case'flare':{const on=toggleFlare(logDate(),logDay());UI.lopen=undefined;render();toast(on?'Back flare day — safer swaps for today':'Flare swaps removed');return true}
  case'lround':{const date=logDate(),day=logDay();const items=itemsFor(day,date);const g=items.filter(o=>o.it.ssl===t.dataset.g&&o.it.ssg&&isLoggable(o.it));const n=+v;let k=0;
   g.forEach(o=>{const it=o.it;const rows=rowsFor(it,date,day);if(rows.length>=n||it.sets<n)return;const d=getDraft(it,date,rows);let w=d.w,r=d.r,band=null;if(!(r>0))return;if(it.type==='band'){if(!d.b)return;w=1;band=d.b}else if(reqW(it)){if(!(w>0))return}else if(!(w>1))w=1;
@@ -2047,12 +2141,12 @@ function renderProgram(){const off=UI.pweek||0;const base=mondayOf(dayNum(todayS
  PG.forEach((p,i)=>{const dn=base+i;const date=fromDN(dn);const isD=!!dd[p.day];const isT=off===0&&p.day===tdy;
   h+='<div class="card pg-day'+(isD?' done':'')+(isT?' today':'')+'"><div class="pg-dh"><div class="pg-dt"><div class="pg-dl">'+p.day+' · '+fmtS(date)+(isT?' · <span class="pos">Today</span>':'')+'</div><h3>'+esc(p.title)+'</h3><div class="note pg-tm">'+(p.day==='SUN'?'Rest day':'⏱ <b>'+esc(p.time)+'</b> · cap 75 '+(p.total<=75?'✓':'⚠')+'<br><span class="mut">warm-up '+p.tb.warm.join('–')+' · '+(p.tb.cardio[1]?'cardio '+p.tb.cardio.join('–')+' · ':'')+'lifting ~'+p.tb.work+' · cool-down '+p.tb.cool.join('–')+' min'+(p.totalOpt&&p.totalOpt!==p.total?' · gorilla-row weeks ~'+p.totalOpt:'')+'</span>')+'</div></div>'+
    (p.day!=='SUN'?'<label class="pg-done"><input type="checkbox" data-done="'+p.day+'" data-wk="'+wk+'"'+(isD?' checked':'')+'><span>Done</span></label>':'')+'</div>'+
-   (p.warn?'<div class="lx-warn">'+esc(p.warn)+'</div>':'')+(rehabOn()&&p.day!=='SUN'?rehabBanner():'')+(p.items.some(x=>x.ss&&!x.ckn)?'<div class="pg-ssk"><i>A1</i><i>A2</i> = optional superset (same station) · alternate sets, rest after the pair — or do them straight</div>':'')+(p.items.some(x=>x.ckn)?'<div class="pg-ssk"><i class="ck">B1</i><i class="ck">B2</i><i class="ck">B3</i> = circuit · one set of each, then rest; repeat for the listed rounds</div>':'')+(p.items.some(x=>x.cb)?'<div class="pg-ssk"><i class="cb">2a</i><i class="cb">2b</i> = same-station combo · finish the first, then go straight into the second on the same machine</div>':'');
+   (p.warn?'<div class="lx-warn">'+esc(p.warn)+'</div>':'')+(prehabOn(date)&&p.day!=='SUN'?prehabBanner(null,date):rehabOn()&&p.day!=='SUN'?rehabBanner():'')+(p.items.some(x=>x.ss&&!x.ckn)?'<div class="pg-ssk"><i>A1</i><i>A2</i> = optional superset (same station) · alternate sets, rest after the pair — or do them straight</div>':'')+(p.items.some(x=>x.ckn)?'<div class="pg-ssk"><i class="ck">B1</i><i class="ck">B2</i><i class="ck">B3</i> = circuit · one set of each, then rest; repeat for the listed rounds</div>':'')+(p.items.some(x=>x.cb)?'<div class="pg-ssk"><i class="cb">2a</i><i class="cb">2b</i> = same-station combo · finish the first, then go straight into the second on the same machine</div>':'');
   if(!p.items.length){h+='<div class="note" style="margin-top:8px">Full rest. Sleep, eat, walk.</div></div>';return}
   let g=null;
   p.items.forEach(it=>{if(it.g&&it.g!==g){h+='<div class="pg-gh">'+esc(it.g)+'</div>';g=it.g}
    if(it.type==='note'){h+='<div class="pg-note">'+(it.label?'<b>'+esc(it.label)+(it.bm?' '+it.bm.join('–')+' min':'')+':</b> ':'')+esc(it.name.replace(/^(Warm-up|Cool-down|Finish|Mobility|Stretches):\s*/,''))+'</div>';return}
-   let e=effSwap(p.day,date,it.name);if(!e){const aw=altWk(it,W);if(aw)e={name:aw,kind:'week'}}let x=e?swapItem(it,e.name,e.kind):it;x=benchNote(x,it,W);x=adjItem(x,W);if(rehabOn()){const rx=rehabX(x);if(rx===null){h+='<div class="pg-note rh">🩺 Skipped in rehab: '+esc(x.name)+'</div>';return}x=rx}
+   let e=effSwap(p.day,date,it.name);if(!e){const aw=altWk(it,W);if(aw)e={name:aw,kind:'week'}}let x=e?swapItem(it,e.name,e.kind):it;x=benchNote(x,it,W);x=adjItem(x,W);{const rx=filterX(x,date);if(rx===null){h+='<div class="pg-note rh">🩺 Skipped in '+(prehabOn(date)?'Hernia Prehab':'rehab')+': '+esc(x.name)+'</div>';return}x=rx}
    const sub=[x.note,it.warm?(it.label||'warm-up').toLowerCase():'',it.opt?'optional':'',it.ckn&&it.ssg&&it.ssg[0]===it.name?it.ckn.toLowerCase():'',x.type!=='load'&&TYLAB[x.type]?TYLAB[x.type].toLowerCase():'',x.rest&&x.type!=='cardio'&&!(it.ssg&&it.ssg[it.ssg.length-1]!==it.name)?'rest '+restTxt(x.rest)+(it.ssg?' / round':''):''].filter(Boolean).join(' · ');
    const hw=howOf(x.name);h+='<div class="pg-item"><div class="pg-row'+(it.warm||it.opt?' dim':'')+(it.ssl?' ss':'')+'"><span class="pg-n'+(it.ssl||it.cbg?' ss':'')+(it.cbg?' cb':'')+(it.ckn?' ck':'')+'"'+(it.ssl?' title="'+(it.ckn?esc(it.ckn):'Optional superset '+it.ssl)+'"':'')+'>'+(it.n||'')+'</span>'+(hw?'<button type="button" class="pg-m" data-a="ht" aria-expanded="false">':'<div class="pg-m">')+'<div class="pg-name">'+esc(x.name)+'</div>'+(sub?'<div class="pg-sub">'+esc(sub)+'</div>':'')+swapTag(x)+(hw?'<span class="pg-hw">📖 How to <i aria-hidden="true">⌄</i></span></button>':'</div>')+'<span class="pg-rx">'+esc(rxs(x))+'</span>'+vidLink(x.name,'pg-vd','<span aria-hidden="true">▶</span>')+'<button type="button" class="pg-sw" data-a="swap" data-day="'+p.day+'" data-date="'+date+'" data-v="'+esc(it.name)+'" aria-label="Swap '+esc(x.name)+'">⇄</button></div>'+(hw?'<div class="ht-p" aria-hidden="true">'+howBody(hw)+'</div>':'')+'</div>'});
   h+='<button type="button" class="lx-sec wide" data-a="plog" data-v="'+p.day+'">▶ Log '+DAYNAME[p.day]+'</button></div>'});
@@ -2127,7 +2221,7 @@ function renderSettings(){const s=S.settings;const sizeKB=(()=>{try{return Math.
 /* ===== render ===== */
 const R={home:renderHome,log:renderLog,daily:renderDaily,strength:renderStrength,volume:renderVolume,body:renderBody,labs:renderLabs,program:renderProgram,family:renderFamily,settings:renderSettings};
 const CR={strength:chartsStrength,volume:chartsVolume,body:chartsBody,labs:chartsLabs,family:chartsFamily};
-function render(keepScroll){const y=window.scrollY;PROG=progFor(todayStr());S.settings.week=weekInfo(todayStr()).abs;killCharts();buildNav();try{$('#main').innerHTML='<div class="tab on">'+R[UI.tab]()+'</div>';if(CR[UI.tab])CR[UI.tab]();try{restBar();sesTick()}catch(_){}}catch(e){console.error(e);$('#main').innerHTML='<div class="card"><h2>Something went wrong rendering this tab</h2><pre class="note" style="white-space:pre-wrap">'+esc(e.stack||e)+'</pre><button class="btn" data-a="export">Export JSON (your data is safe)</button></div>'}
+function render(keepScroll){const y=window.scrollY;PROG=progFor(todayStr());S.settings.week=weekInfo(todayStr()).abs;killCharts();buildNav();try{prehabChrome();$('#main').innerHTML='<div class="tab on">'+prehabTop()+R[UI.tab]()+'</div>';if(CR[UI.tab])CR[UI.tab]();try{restBar();sesTick()}catch(_){}}catch(e){console.error(e);$('#main').innerHTML='<div class="card"><h2>Something went wrong rendering this tab</h2><pre class="note" style="white-space:pre-wrap">'+esc(e.stack||e)+'</pre><button class="btn" data-a="export">Export JSON (your data is safe)</button></div>'}
  if(keepScroll!==false)window.scrollTo(0,y);dLastDay=todayStr();saveUI()}
 
 /* ===== events ===== */
@@ -2166,7 +2260,8 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.exmap!==undefined){if(t.value)S.settings.exMap[t.dataset.exmap]=t.value;else delete S.settings.exMap[t.dataset.exmap];save();render();return}
  if(t.dataset.aChange==='labsel'){UI.labsel=t.value;render();return}
  if(t.dataset.done){const wk=t.dataset.wk;(S.done[wk]=S.done[wk]||{})[t.dataset.done]=t.checked;save();render();return}
- if(t.dataset.ord){S.settings.ordered[t.dataset.ord]=t.checked;save();render();return}});
+ if(t.dataset.ord){S.settings.ordered[t.dataset.ord]=t.checked;save();render();return}
+ if(t.dataset.a==='hxsurg'&&t.value){prehabState().surgery=t.value;save();POSTOP_C=null;render();return}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.fnotes!==undefined){S.family[UI.fam].notes=t.value;save()}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.dataset.form;if(!k)return;const d=formData(f);
  if(k==='quick'){let ex=d.exercise;if(ex==='__custom')ex=(d.custom||'').trim();if(!ex||ex==='__none'||ex==='__custom'){toast('Pick an exercise');return}const w=num(d.weight),r=num(d.reps);if(w==null||r==null)return;
@@ -2189,7 +2284,7 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()})
 window.addEventListener('storage',e=>{if(e.key===KEY&&!SES){load();render()}});
 
 load();render(false);try{ciAutoPrompt()}catch(e){console.error(e)}
-window.__dash={altWk,weekInfo,get S(){return S},render,UI,parseLogCSV,canon,suggest,epley,lr,ALT,BYNAME,get PROG(){return PROG},PROG1,PROG2,PROG3,LIB,metaOf,HOW,MIGRATE,RETIRED,howOf,weekInfo,timeline,progFor,stallOf,itemsFor,bcOf,wkRates,downThisWeek,ciFlags,ciWeek,ciDue,firstMon,dayTime,MUSCLES,rehabX,toggleRehab,dGroups};
+window.__dash={altWk,weekInfo,get S(){return S},render,UI,parseLogCSV,canon,suggest,epley,lr,ALT,BYNAME,get PROG(){return PROG},PROG1,PROG2,PROG3,LIB,metaOf,HOW,MIGRATE,RETIRED,howOf,weekInfo,timeline,progFor,stallOf,itemsFor,bcOf,wkRates,downThisWeek,ciFlags,ciWeek,ciDue,firstMon,dayTime,MUSCLES,rehabX,toggleRehab,dGroups,prehabMode,prehabOn,prehabX,prehabStage,filterX,togglePrehab,PREHAB_SURGERY,postopProg,HX_SKIP,HX_SWAP};
 })();
 
 </script>
